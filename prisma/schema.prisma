@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String
+  hackclubId String     @unique
+  avatar    String?
+  role      UserRole   @default(PARTICIPANT)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  projects  Project[]
+  journals  JournalEntry[]
+  reviews   Review[]
+  files     ProjectFile[]
+}
+
+enum UserRole {
+  PARTICIPANT
+  REVIEWER
+  ADMIN
+}
+
+model Project {
+  id        String     @id @default(cuid())
+  title     String
+  description String?
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status    ProjectStatus @default(DRAFT)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  journals  JournalEntry[]
+  files     ProjectFile[]
+  reviews   Review[]
+}
+
+enum ProjectStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  ACCEPTED
+  REJECTED
+}
+
+model JournalEntry {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  title     String
+  content   String     @db.Text
+  hoursSpent Float      @default(0)
+  
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model ProjectFile {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  fileType  FileType
+  fileName  String
+  fileUrl   String
+  fileSize  Int
+  
+  createdAt DateTime   @default(now())
+}
+
+enum FileType {
+  CAD_MODEL
+  SCREENSHOT
+  DOCUMENT
+  OTHER
+}
+
+model Review {
+  id        String     @id @default(cuid())
+  projectId String
+  project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reviewerId String
+  reviewer  User       @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  
+  rating    Int        @db.SmallInt // 1-5
+  comment   String     @db.Text
+  status    ReviewStatus @default(PENDING)
+  
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+enum ReviewStatus {
+  PENDING
+  COMPLETED
+  REJECTED
+}
