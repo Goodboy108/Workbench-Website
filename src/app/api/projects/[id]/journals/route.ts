@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 
+// Global store for demo purposes
+const globalAny: any = globalThis
+const journalEntries: Array<any> = globalAny.__journalStore || []
+globalAny.__journalStore = journalEntries
+
 // GET /api/projects/[id]/journals - Get all journal entries for a project
 export async function GET(
   request: NextRequest,
@@ -41,11 +46,11 @@ export async function POST(
   try {
     const projectId = params.id
     const body = await request.json()
-    const { title, content, hoursSpent, userId } = body
+    const { title, content, hoursSpent, imageUrl, userId } = body
 
-    if (!title || !content) {
+    if (!title || !content || !imageUrl) {
       return NextResponse.json(
-        { error: 'Title and content are required' },
+        { error: 'Title, content, and an image are required' },
         { status: 400 }
       )
     }
@@ -71,6 +76,7 @@ export async function POST(
         userId: userIdToUse,
         title,
         content,
+        imageUrl,
         hoursSpent: hoursSpent || 0,
       },
       include: {
@@ -82,6 +88,12 @@ export async function POST(
           },
         },
       },
+    })
+
+    // Also store in global store for the feed
+    journalEntries.push({
+      ...journalEntry,
+      projectId,
     })
 
     return NextResponse.json(journalEntry, { status: 201 })

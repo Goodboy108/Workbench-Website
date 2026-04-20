@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+const globalAny: any = globalThis
+const projects: Array<any> = globalAny.__projectStore || []
+globalAny.__projectStore = projects
+
 export async function GET() {
   try {
-    // TODO: Fetch projects for logged-in user from database
-    // For now, return empty array
-    return NextResponse.json([])
+    return NextResponse.json(projects)
   } catch (error) {
     console.error('Error fetching projects:', error)
     return NextResponse.json({ error: 'Failed to fetch projects' }, { status: 500 })
@@ -13,9 +15,17 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    // TODO: Create new project
     const data = await req.json()
-    return NextResponse.json({ message: 'Project created', data }, { status: 201 })
+    const project = {
+      id: crypto.randomUUID(),
+      title: data.title || 'Untitled Project',
+      description: data.description || '',
+      status: 'DRAFT',
+      createdAt: new Date().toISOString(),
+    }
+
+    projects.push(project)
+    return NextResponse.json(project, { status: 201 })
   } catch (error) {
     console.error('Error creating project:', error)
     return NextResponse.json({ error: 'Failed to create project' }, { status: 500 })

@@ -34,14 +34,23 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-dark via-dark to-dark">
-      <nav className="border-b border-gray-700 bg-dark">
+    <main className="min-h-screen bg-primary-gradient">
+      <nav className="border-b-2 border-gray-600 bg-slate-800/90 backdrop-blur-sm shadow-sm">
         <div className="container flex items-center justify-between h-16">
-          <h1 className="text-2xl font-bold text-primary">Workbench</h1>
+          <h1 className="text-3xl font-bold text-white">Workbench</h1>
           <div className="flex gap-4">
+            <Link href="/explore" className="btn btn-secondary">
+              Explore
+            </Link>
+            <Link href="/journals" className="btn btn-secondary">
+              Journals
+            </Link>
+            <Link href="/market" className="btn btn-secondary">
+              Market
+            </Link>
             {isLoggedIn ? (
               <>
-                <span className="text-light">{user?.name}</span>
+                <span className="text-gray-700 font-medium">{user?.name}</span>
                 <Link href="/dashboard" className="btn btn-primary">
                   Dashboard
                 </Link>
@@ -62,8 +71,8 @@ export default function Home() {
 
       <div className="container py-20">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-5xl font-bold mb-6 text-light">Build. Ship. Win Prizes.</h2>
-          <p className="text-xl text-gray-300 mb-8">
+          <h2 className="text-6xl font-bold mb-6 text-white">Build. Ship. Win Prizes.</h2>
+          <p className="text-xl text-gray-300 mb-8 font-medium">
             Design your CAD project, journal your progress, and compete for amazing prizes like 3D printers!
           </p>
           {!isLoggedIn && (
@@ -80,17 +89,17 @@ export default function Home() {
 
         {isLoggedIn && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h3 className="text-2xl font-bold mb-4 text-primary">🎨 Ship Your Design</h3>
-              <p className="text-gray-300">Upload your CAD models, screenshots, and the story behind your creation.</p>
+            <div className="bg-card-gradient p-8 rounded-2xl border-2 border-gray-600 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
+              <h3 className="text-3xl font-bold mb-4 text-blue-600">🎨 Ship Your Design</h3>
+              <p className="text-gray-700 text-lg">Upload your CAD models, screenshots, and the story behind your creation.</p>
             </div>
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h3 className="text-2xl font-bold mb-4 text-primary">📊 Track Progress</h3>
-              <p className="text-gray-300">Log your hours and document your journey from idea to finished product.</p>
+            <div className="bg-card-gradient p-8 rounded-2xl border-2 border-gray-600 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
+              <h3 className="text-3xl font-bold mb-4 text-blue-600">📊 Track Progress</h3>
+              <p className="text-gray-700 text-lg">Log your hours and document your journey from idea to finished product.</p>
             </div>
-            <div className="bg-gray-800 p-6 rounded-lg border border-gray-700">
-              <h3 className="text-2xl font-bold mb-4 text-primary">🏆 Win Prizes</h3>
-              <p className="text-gray-300">Get rated by judges and compete for 3D printers and other amazing rewards!</p>
+            <div className="bg-card-gradient p-8 rounded-2xl border-2 border-gray-600 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1">
+              <h3 className="text-3xl font-bold mb-4 text-brown-600">🏆 Win Prizes</h3>
+              <p className="text-gray-700 text-lg">Get rated by judges and compete for 3D printers and other amazing rewards!</p>
             </div>
           </div>
         )}

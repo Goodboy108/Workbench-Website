@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Comfortaa:wght@300;400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -9,13 +11,15 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: 'Comfortaa', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Source Sans Pro',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #1a1a1a;
-  color: #ffffff;
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: #f1f5f9;
+  min-height: 100vh;
+  font-weight: 800;
 }
 
 code {
@@ -30,28 +34,85 @@ code {
 }
 
 .btn {
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
-  font-weight: 500;
+  padding: 0.75rem 1.5rem;
+  border-radius: 2rem;
+  font-weight: 800;
   cursor: pointer;
   transition: all 0.3s ease;
+  font-family: 'Comfortaa', sans-serif;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn:hover::before {
+  left: 100%;
 }
 
 .btn-primary {
-  background-color: #0066cc;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
   color: white;
+  border: 2px solid #1d4ed8;
 }
 
 .btn-primary:hover {
-  background-color: #004a99;
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.4);
 }
 
 .btn-secondary {
-  background-color: white;
-  color: #1a1a1a;
-  border: 1px solid #ccc;
+  background: linear-gradient(135deg, #475569 0%, #334155 100%);
+  color: white;
+  border: 2px solid #475569;
 }
 
 .btn-secondary:hover {
-  background-color: #f5f5f5;
+  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(71, 85, 105, 0.4);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #92400e 0%, #78350f 100%);
+  color: white;
+  border: 2px solid #78350f;
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, #78350f 0%, #5c2710 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(146, 64, 14, 0.4);
+}
+
+/* Custom heading font */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Comfortaa', sans-serif;
+  font-weight: 700;
+}
+
+/* Blue/Brown color variables */
+:root {
+  --primary-dark: #1e293b;
+  --primary-blue: #3b82f6;
+  --primary-brown: #92400e;
+  --secondary-light: #f8fafc;
+  --secondary-gray: #e2e8f0;
+  --accent-blue: #1d4ed8;
+  --accent-brown: #78350f;
+  --border-color: #cbd5e1;
+  --text-dark: #334155;
+  --text-light: #64748b;
 }

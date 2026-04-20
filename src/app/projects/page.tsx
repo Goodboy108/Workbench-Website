@@ -27,19 +27,25 @@ export default function ProjectsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark flex items-center justify-center">
-        <div className="text-light">Loading projects...</div>
+      <div className="min-h-screen bg-primary-gradient flex items-center justify-center">
+        <div className="text-gray-800">Loading projects...</div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-dark">
+    <div className="min-h-screen bg-primary-gradient">
       {/* Navigation */}
-      <nav className="border-b border-gray-700 bg-dark">
+      <nav className="border-b-2 border-gray-600 bg-slate-800/90 backdrop-blur-sm shadow-sm">
         <div className="container flex items-center justify-between h-16">
-          <h1 className="text-2xl font-bold text-primary">Workbench</h1>
+          <h1 className="text-3xl font-bold text-white">Workbench</h1>
           <div className="flex gap-4">
+            <Link href="/" className="btn btn-secondary">
+              Home
+            </Link>
+            <Link href="/explore" className="btn btn-secondary">
+              Explore
+            </Link>
             <Link href="/dashboard" className="btn btn-secondary">
               Dashboard
             </Link>
@@ -50,15 +56,15 @@ export default function ProjectsPage() {
       {/* Main Content */}
       <div className="container py-8">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-3xl font-bold text-light">My Projects</h2>
+          <h2 className="text-4xl font-bold text-white">My Projects</h2>
           <Link href="/projects/new" className="btn btn-primary">
             Create New Project
           </Link>
         </div>
 
         {projects.length === 0 ? (
-          <div className="bg-gray-800 rounded-lg border border-gray-700 p-8 text-center">
-            <p className="text-gray-400 mb-4">No projects yet</p>
+          <div className="bg-card-gradient rounded-2xl border-2 border-gray-600 p-8 text-center shadow-lg">
+            <p className="text-gray-600 mb-4 text-lg">No projects yet</p>
             <Link href="/projects/new" className="btn btn-primary">
               Create Your First Project
             </Link>
@@ -69,20 +75,21 @@ export default function ProjectsPage() {
               <Link
                 key={project.id}
                 href={`/projects/${project.id}`}
-                className="bg-gray-800 rounded-lg border border-gray-700 p-6 hover:border-primary transition"
+                className="bg-card-gradient rounded-2xl border-2 border-gray-600 p-6 hover:border-blue-300 transition-all shadow-lg hover:shadow-xl hover:-translate-y-1"
               >
-                <h3 className="text-xl font-bold text-light mb-2">{project.title}</h3>
-                <p className="text-gray-400 text-sm mb-4 line-clamp-3">{project.description}</p>
+                <h3 className="text-xl font-bold text-white mb-2">{project.title}</h3>
+                <p className="text-gray-600 text-sm mb-4 line-clamp-3">{project.description}</p>
                 <div className="flex items-center justify-between">
-                  <span className={`text-xs font-semibold px-3 py-1 rounded ${
-                    project.status === 'ACCEPTED' ? 'bg-green-900 text-green-200' :
-                    project.status === 'REJECTED' ? 'bg-red-900 text-red-200' :
-                    project.status === 'SUBMITTED' ? 'bg-blue-900 text-blue-200' :
-                    'bg-gray-700 text-gray-300'
+                  <span className={`px-4 py-2 rounded-full text-sm font-semibold ${
+                    project.status === 'SHIPPED' ? 'bg-amber-800 text-amber-100 border-2 border-amber-700' :
+                    project.status === 'ACCEPTED' ? 'bg-green-800 text-green-100 border-2 border-green-700' :
+                    project.status === 'REJECTED' ? 'bg-red-800 text-red-100 border-2 border-red-700' :
+                    project.status === 'SUBMITTED' ? 'bg-blue-800 text-blue-100 border-2 border-blue-700' :
+                    'bg-gray-700 text-white border-2 border-gray-600'
                   }`}>
                     {project.status || 'DRAFT'}
                   </span>
-                  <span className="text-primary text-sm">View →</span>
+                  <span className="text-blue-600 font-medium text-sm">View →</span>
                 </div>
               </Link>
             ))}

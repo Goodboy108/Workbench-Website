@@ -66,6 +66,7 @@ model JournalEntry {
   
   title     String
   content   String     @db.Text
+  imageUrl  String
   hoursSpent Float      @default(0)
   
   createdAt DateTime   @default(now())

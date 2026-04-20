@@ -41,12 +41,18 @@ export default function NewProject() {
   }
 
   return (
-    <div className="min-h-screen bg-dark">
+    <div className="min-h-screen bg-primary-gradient">
       {/* Navigation */}
-      <nav className="border-b border-gray-700 bg-dark">
+      <nav className="border-b-2 border-gray-600 bg-slate-800/90 backdrop-blur-sm shadow-sm">
         <div className="container flex items-center justify-between h-16">
-          <h1 className="text-2xl font-bold text-primary">Workbench</h1>
+          <h1 className="text-3xl font-bold text-white">Workbench</h1>
           <div className="flex gap-4">
+            <Link href="/" className="btn btn-secondary">
+              Home
+            </Link>
+            <Link href="/explore" className="btn btn-secondary">
+              Explore
+            </Link>
             <Link href="/dashboard" className="btn btn-secondary">
               Back to Dashboard
             </Link>
@@ -56,39 +62,39 @@ export default function NewProject() {
 
       {/* Main Content */}
       <div className="container py-8 max-w-2xl mx-auto">
-        <h2 className="text-3xl font-bold mb-6 text-light">Create New Project</h2>
+        <h2 className="text-4xl font-bold mb-6 text-white">Create New Project</h2>
 
-        <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
+        <div className="bg-card-gradient rounded-2xl border-2 border-gray-600 p-6 shadow-lg">
           <form onSubmit={handleSubmit} className="space-y-6">
             {error && (
-              <div className="p-4 bg-red-900 text-red-200 rounded border border-red-700">
+              <div className="p-4 bg-red-50 text-red-800 rounded-xl border-2 border-red-200">
                 {error}
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-light mb-2">
+              <label className="block text-sm font-medium text-white mb-2">
                 Project Title *
               </label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-light placeholder-gray-400 focus:outline-none focus:border-primary"
+                className="w-full px-4 py-3 bg-slate-700 border-2 border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-400 shadow-sm"
                 placeholder="e.g., CAD Robot Arm"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-light mb-2">
+              <label className="block text-sm font-medium text-white mb-2">
                 Project Description
               </label>
               <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={6}
-                className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded text-light placeholder-gray-400 focus:outline-none focus:border-primary"
+                className="w-full px-4 py-3 bg-slate-700 border-2 border-gray-600 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-blue-400 shadow-sm resize-none"
                 placeholder="Describe your project, goals, and materials used..."
               />
             </div>
@@ -97,11 +103,11 @@ export default function NewProject() {
               <button
                 type="submit"
                 disabled={loading}
-                className="btn btn-primary px-8 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="btn btn-primary px-8 py-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Creating...' : 'Create Project'}
               </button>
-              <Link href="/dashboard" className="btn btn-secondary px-8 py-2">
+              <Link href="/dashboard" className="btn btn-secondary px-8 py-3">
                 Cancel
               </Link>
             </div>

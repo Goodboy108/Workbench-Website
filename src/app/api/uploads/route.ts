@@ -1,8 +1,9 @@
+import fs from 'fs'
+import path from 'path'
 import { NextRequest, NextResponse } from 'next/server'
 
 export async function POST(req: NextRequest) {
   try {
-    // TODO: Handle file upload with multer or formidable
     const formData = await req.formData()
     const file = formData.get('file') as File
 
@@ -10,13 +11,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 })
     }
 
-    // TODO: Save file to disk or S3
-    // TODO: Create ProjectFile record in database
+    if (!file.type.startsWith('image/')) {
+      return NextResponse.json({ error: 'Only image uploads are allowed' }, { status: 400 })
+    }
 
-    return NextResponse.json({
-      message: 'File uploaded successfully',
-      fileId: 'placeholder-id',
-    }, { status: 201 })
+    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'journals')
+    await fs.promises.mkdir(uploadsDir, { recursive: true })
+
+    const fileName = `${crypto.randomUUID()}-${file.name}`
+    const buffer = Buffer.from(await file.arrayBuffer())
+    const filePath = path.join(uploadsDir, fileName)
+
+    await fs.promises.writeFile(filePath, buffer)
+
+    const fileUrl = `/uploads/journals/${fileName}`
+    return NextResponse.json({ fileUrl }, { status: 201 })
   } catch (error) {
     console.error('Error uploading file:', error)
     return NextResponse.json({ error: 'Failed to upload file' }, { status: 500 })
