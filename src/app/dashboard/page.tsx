@@ -1,27 +1,24 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
 export default function Dashboard() {
   const [user, setUser] = useState<any>(null)
   const [projects, setProjects] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
-  const router = useRouter()
 
   useEffect(() => {
     const checkAuth = async () => {
       try {
         const res = await fetch('/api/auth/me')
         if (!res.ok) {
-          router.push('/')
-          return
+          setUser({ name: 'Guest' })
+        } else {
+          const userData = await res.json()
+          setUser(userData)
         }
-        const userData = await res.json()
-        setUser(userData)
 
-        // Fetch user's projects
         const projectsRes = await fetch('/api/projects')
         if (projectsRes.ok) {
           const projectsData = await projectsRes.json()
@@ -29,14 +26,14 @@ export default function Dashboard() {
         }
       } catch (error) {
         console.error('Auth check failed:', error)
-        router.push('/')
+        setUser({ name: 'Guest' })
       } finally {
         setLoading(false)
       }
     }
 
     checkAuth()
-  }, [router])
+  }, [])
 
   if (loading) {
     return (
@@ -53,10 +50,12 @@ export default function Dashboard() {
         <div className="container flex items-center justify-between h-16">
           <h1 className="text-2xl font-bold text-primary">Workbench</h1>
           <div className="flex gap-4">
-            <span className="text-light flex items-center">{user?.name}</span>
-            <Link href="/logout" className="btn btn-secondary text-sm">
-              Sign Out
-            </Link>
+            <span className="text-light flex items-center">{user?.name || 'Guest'}</span>
+            {user?.name !== 'Guest' && (
+              <Link href="/logout" className="btn btn-secondary text-sm">
+                Sign Out
+              </Link>
+            )}
           </div>
         </div>
       </nav>

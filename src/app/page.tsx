@@ -29,6 +29,10 @@ export default function Home() {
     window.location.href = '/api/auth/hackclub'
   }
 
+  const handleContinueAsGuest = () => {
+    window.location.href = '/dashboard'
+  }
+
   return (
     <main className="min-h-screen bg-gradient-to-b from-dark via-dark to-dark">
       <nav className="border-b border-gray-700 bg-dark">
@@ -43,9 +47,14 @@ export default function Home() {
                 </Link>
               </>
             ) : (
-              <button onClick={handleHackClubLogin} className="btn btn-primary">
-                Sign in with Hack Club
-              </button>
+              <>
+                <button onClick={handleHackClubLogin} className="btn btn-primary">
+                  Sign in with Hack Club
+                </button>
+                <button onClick={handleContinueAsGuest} className="btn btn-secondary">
+                  Continue as Guest
+                </button>
+              </>
             )}
           </div>
         </div>
@@ -58,9 +67,14 @@ export default function Home() {
             Design your CAD project, journal your progress, and compete for amazing prizes like 3D printers!
           </p>
           {!isLoggedIn && (
-            <button onClick={handleHackClubLogin} className="btn btn-primary text-lg px-8 py-3">
-              Get Started
-            </button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button onClick={handleHackClubLogin} className="btn btn-primary text-lg px-8 py-3">
+                Get Started
+              </button>
+              <button onClick={handleContinueAsGuest} className="btn btn-secondary text-lg px-8 py-3">
+                Continue as Guest
+              </button>
+            </div>
           )}
         </div>
 
