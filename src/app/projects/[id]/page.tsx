@@ -4,11 +4,28 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 
+interface JournalEntry {
+  id: string
+  title: string
+  content: string
+  hoursSpent: number
+  createdAt: string
+  user: {
+    name: string
+    avatar: string | null
+  }
+}
+
 export default function ProjectDetail() {
   const params = useParams()
   const projectId = params.id as string
   const [project, setProject] = useState<any>(null)
   const [loading, setLoading] = useState(true)
+  const [journalEntries, setJournalEntries] = useState<JournalEntry[]>([])
+  const [journalLoading, setJournalLoading] = useState(true)
+  const [showJournalForm, setShowJournalForm] = useState(false)
+  const [newEntry, setNewEntry] = useState({ title: '', content: '', hoursSpent: '' })
+  const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
     const fetchProject = async () => {
@@ -25,10 +42,64 @@ export default function ProjectDetail() {
       }
     }
 
+    const fetchJournalEntries = async () => {
+      try {
+        const res = await fetch(`/api/projects/${projectId}/journals`)
+        if (res.ok) {
+          const data = await res.json()
+          setJournalEntries(data)
+        }
+      } catch (error) {
+        console.error('Failed to fetch journal entries:', error)
+      } finally {
+        setJournalLoading(false)
+      }
+    }
+
     if (projectId) {
       fetchProject()
+      fetchJournalEntries()
     }
   }, [projectId])
+
+  const handleJournalSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!newEntry.title || !newEntry.content) return
+
+    setSubmitting(true)
+    try {
+      const res = await fetch(`/api/projects/${projectId}/journals`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: newEntry.title,
+          content: newEntry.content,
+          hoursSpent: parseFloat(newEntry.hoursSpent) || 0,
+        }),
+      })
+
+      if (res.ok) {
+        const entry = await res.json()
+        setJournalEntries([entry, ...journalEntries])
+        setNewEntry({ title: '', content: '', hoursSpent: '' })
+        setShowJournalForm(false)
+      }
+    } catch (error) {
+      console.error('Failed to create journal entry:', error)
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  }
 
   if (loading) {
     return (
@@ -108,11 +179,103 @@ export default function ProjectDetail() {
           </div>
 
           <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
-            <h2 className="text-xl font-bold text-light mb-4">Journal Entries</h2>
-            <div className="text-gray-400 text-center py-8">
-              <p>No journal entries yet</p>
-              <button className="text-primary hover:underline mt-2">Add entry</button>
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-bold text-light">Journal Entries</h2>
+              <button
+                onClick={() => setShowJournalForm(!showJournalForm)}
+                className="btn btn-primary text-sm px-4 py-2"
+              >
+                {showJournalForm ? 'Cancel' : 'Add Entry'}
+              </button>
             </div>
+
+            {/* Journal Entry Form */}
+            {showJournalForm && (
+              <form onSubmit={handleJournalSubmit} className="mb-6 p-4 bg-gray-700 rounded-lg">
+                <div className="mb-4">
+                  <label className="block text-gray-300 text-sm font-semibold mb-2">
+                    Title
+                  </label>
+                  <input
+                    type="text"
+                    value={newEntry.title}
+                    onChange={(e) => setNewEntry({ ...newEntry, title: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-600 text-light rounded border border-gray-500 focus:border-primary focus:outline-none"
+                    placeholder="What did you work on?"
+                    required
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block text-gray-300 text-sm font-semibold mb-2">
+                    Description
+                  </label>
+                  <textarea
+                    value={newEntry.content}
+                    onChange={(e) => setNewEntry({ ...newEntry, content: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-600 text-light rounded border border-gray-500 focus:border-primary focus:outline-none h-32"
+                    placeholder="Describe what you accomplished..."
+                    required
+                  />
+                </div>
+                <div className="mb-4">
+                  <label className="block text-gray-300 text-sm font-semibold mb-2">
+                    Hours Spent
+                  </label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="0"
+                    value={newEntry.hoursSpent}
+                    onChange={(e) => setNewEntry({ ...newEntry, hoursSpent: e.target.value })}
+                    className="w-full px-3 py-2 bg-gray-600 text-light rounded border border-gray-500 focus:border-primary focus:outline-none"
+                    placeholder="0"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn btn-primary w-full"
+                >
+                  {submitting ? 'Saving...' : 'Save Entry'}
+                </button>
+              </form>
+            )}
+
+            {/* Journal Entries List */}
+            {journalLoading ? (
+              <div className="text-gray-400 text-center py-8">Loading entries...</div>
+            ) : journalEntries.length === 0 ? (
+              <div className="text-gray-400 text-center py-8">
+                <p>No journal entries yet</p>
+                <p className="text-sm mt-2">Track your progress by adding journal entries</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {journalEntries.map((entry) => (
+                  <div key={entry.id} className="border border-gray-600 rounded-lg p-4 hover:bg-gray-700/50 transition">
+                    <div className="flex justify-between items-start mb-2">
+                      <h3 className="text-lg font-semibold text-light">{entry.title}</h3>
+                      <span className="text-sm text-gray-400">
+                        {entry.hoursSpent > 0 && `${entry.hoursSpent}h`}
+                      </span>
+                    </div>
+                    <p className="text-gray-300 whitespace-pre-wrap mb-3">{entry.content}</p>
+                    <div className="flex items-center text-sm text-gray-500">
+                      {entry.user.avatar && (
+                        <img
+                          src={entry.user.avatar}
+                          alt={entry.user.name}
+                          className="w-6 h-6 rounded-full mr-2"
+                        />
+                      )}
+                      <span>{entry.user.name}</span>
+                      <span className="mx-2">•</span>
+                      <span>{formatDate(entry.createdAt)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="bg-gray-800 rounded-lg border border-gray-700 p-6">
